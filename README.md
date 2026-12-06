@@ -39,6 +39,15 @@ The roster loads live from `$HERMES_HOME/skills` per session — never
 hardcoded. Symlinked skills are followed, block-scalar (`>` / `|`)
 descriptions are parsed, category/top-level duplicates are deduped.
 
+If the gateway does not pass `HERMES_HOME` to the MCP subprocess (seen on
+Windows profile installs), the server finds the skills directory itself:
+for a plugin installed at `<profile>/plugins/<name>` it uses that profile's
+`skills/`. Set `JEV_SKILLS_ROOT` to override the path explicitly.
+
+```text
+JEV_SKILLS_ROOT  >  $HERMES_HOME/skills  >  <profile>/skills  >  ~/.hermes/skills
+```
+
 ## Tool
 
 ```

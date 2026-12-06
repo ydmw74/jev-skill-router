@@ -81,6 +81,10 @@ Hermes discovers the tool on the next session start. Alternatively ask your
 Hermes agent to add the block for you ("add this MCP server to my config")
 — it edits the same YAML.
 
+Optional in direct mode: `JEV_TYPESAFE_MODEL` selects the model (default
+`jev-latest`; available names come from `GET /v1/models` on the TypeSafe
+API).
+
 > **Note on the Agent Plugins v1 package (`hermes plugins install`):** the
 > portable loader does not interpolate `${JEV_TYPESAFE_API_KEY}` in
 > `mcp.json` — it only expands `${PLUGIN_ROOT}`/`${PLUGIN_DATA}`. For the
@@ -134,8 +138,9 @@ Paraphrases with zero lexical overlap with the skill name:
 
 ## Notes
 
-- Model: `jev-latest` via the Decisions API (`system_one`). Two calls are
-  the cookbook shape; the first call's ranking carries most of the value.
+- Model: `jev-latest` via the Decisions API (`system_one`); override with
+  `JEV_TYPESAFE_MODEL` in direct mode. Two calls are the cookbook shape;
+  the first call's ranking carries most of the value.
 - Thresholds (0.30/0.30) and SHORTLIST=3 follow the cookbook defaults.
 - Works for any MCP host, not just Hermes: the roster path and the tool
   schema are the only Hermes-specific parts.

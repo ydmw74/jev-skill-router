@@ -29,6 +29,8 @@ ADAPTER_TOKEN = os.environ.get("JEV_SKILL_ADAPTER_TOKEN", "")
 TYPESAFE_API_KEY = os.environ.get("JEV_TYPESAFE_API_KEY", "")
 TYPESAFE_URL = (os.environ.get("JEV_TYPESAFE_URL")
                 or "https://api.typesafe.ai/v1/systemone")
+# The Decisions API rejects a request without "model" (HTTP 422, "Field required").
+TYPESAFE_MODEL = os.environ.get("JEV_TYPESAFE_MODEL", "jev-latest")
 SKILLS_ROOT = os.environ.get("HERMES_HOME", os.path.expanduser("~/.hermes")) + "/skills"
 GATE_THRESHOLD = 0.30
 FITS_THRESHOLD = 0.30
@@ -157,6 +159,10 @@ def call_adapter(document: dict) -> dict:
                 "set JEV_SKILL_ADAPTER_URL + JEV_SKILL_ADAPTER_TOKEN (adapter mode) "
                 "or JEV_TYPESAFE_API_KEY (direct mode)")
         headers["Authorization"] = f"Bearer {TYPESAFE_API_KEY}"
+        # Direct mode talks to TypeSafe itself, where "model" is required.
+        # Adapter mode is left untouched: the document is the adapter's
+        # contract and an adapter may add the field server-side.
+        document = {"model": TYPESAFE_MODEL, **document}
     req = urllib.request.Request(
         url,
         data=json.dumps(document).encode("utf-8"),

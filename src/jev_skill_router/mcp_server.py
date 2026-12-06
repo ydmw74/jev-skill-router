@@ -31,7 +31,43 @@ TYPESAFE_URL = (os.environ.get("JEV_TYPESAFE_URL")
                 or "https://api.typesafe.ai/v1/systemone")
 # The Decisions API rejects a request without "model" (HTTP 422, "Field required").
 TYPESAFE_MODEL = os.environ.get("JEV_TYPESAFE_MODEL", "jev-latest")
-SKILLS_ROOT = os.environ.get("HERMES_HOME", os.path.expanduser("~/.hermes")) + "/skills"
+
+
+def _skills_root() -> str:
+    """Resolve the skills directory: JEV_SKILLS_ROOT > HERMES_HOME/skills >
+    the profile owning this plugin > ~/.hermes/skills.
+
+    The gateway does not always pass HERMES_HOME to an MCP subprocess. Without
+    it a plugin installed under <profile>/plugins/ would silently read the
+    skills of ~/.hermes instead of its own profile's. Hermes places a plugin
+    at <profile>/plugins/<name>, so the directory above the nearest "plugins"
+    ancestor is that profile. We use it only when it really has a skills/
+    directory; anything else (a plain clone, a pip install) keeps the
+    ~/.hermes/skills default.
+    """
+    explicit = os.environ.get("JEV_SKILLS_ROOT")
+    if explicit:
+        return explicit
+    home = os.environ.get("HERMES_HOME")
+    if home:
+        return os.path.join(home, "skills")
+
+    here = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        parent = os.path.dirname(here)
+        if parent == here:
+            break
+        if os.path.basename(parent) == "plugins":
+            profile = os.path.dirname(parent)
+            candidate = os.path.join(profile, "skills")
+            if os.path.isdir(candidate):
+                return candidate
+            break
+        here = parent
+    return os.path.join(os.path.expanduser("~"), ".hermes", "skills")
+
+
+SKILLS_ROOT = _skills_root()
 GATE_THRESHOLD = 0.30
 FITS_THRESHOLD = 0.30
 SHORTLIST = 3
